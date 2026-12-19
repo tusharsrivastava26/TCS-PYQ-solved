@@ -1,0 +1,54 @@
+//My approach
+class Solution {
+    String isStrongNumber(int d) {
+        int n = d;        // Copy input to preserve the original number for comparison
+        int s1 = 0;       // Stores the running sum of factorials of all digits
+
+        // Extract each digit one by one from right to left
+        while (n > 0) {
+            int r = n % 10;   // Get the last digit
+            int s = 1;        // Reset factorial accumulator for the current digit
+
+            // Compute r! (for r = 0, loop doesn't run, so s stays 1, which is 0! = 1)
+            for (int i = 1; i <= r; i++) {
+                s = s * i;
+            }
+
+            s1 = s1 + s;      // Add the digit's factorial to the total sum
+            n = n / 10;       // Remove the last digit
+        }
+
+        // Compare the sum of digit factorials with the original number
+        if (s1 == d) {
+            return "Yes";
+        } else {
+            return "No";
+        }
+    }
+}
+//AI's approach
+class Solution {
+    // Precomputed factorials for digits 0 through 9
+    private static final int[] FACTORIAL = {
+        1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880
+    };
+
+    String isStrongNumber(int d) {
+        int n = d;
+        int factorialSum = 0;
+
+        while (n > 0) {
+            int digit = n % 10;
+            factorialSum += FACTORIAL[digit]; // O(1) lookup instead of a loop
+
+            // Early exit: if sum already exceeds original number, it can't match
+            if (factorialSum > d) {
+                return "No";
+            }
+
+            n /= 10;
+        }
+
+        return (factorialSum == d) ? "Yes" : "No";
+    }
+}
