@@ -1,24 +1,100 @@
 class Solution {
+    /*
+     * =========================================================================
+     * 1. ERROR CHECK & FIX
+     * =========================================================================
+     * - Original code had a compile-time error:
+     *   "variable GCD1 might not have been initialized"
+     * - Fix: Initialized `int GCD1 = 1;` at declaration so a valid value is
+     *   always guaranteed before `return GCD1;`.
+     *
+     * =========================================================================
+     * 2. SESSION QUERIES & HOW THEY WERE RESOLVED
+     * =========================================================================
+     * - Q1: Why did the code throw a compilation error?
+     *   -> Resolved: Local variables in Java do not get default values, and
+     *      `GCD1` was only assigned inside a `for` loop and an `if` block.
+     * - Q2: Why did it still error when starting the loop at `i = 1`, since
+     *   every number is divisible by `1`?
+     *   -> Resolved: Java's compiler checks code structure at compile time using
+     *      definite-assignment rules—it does not run the code or evaluate the
+     *      math/loop bounds (`n` is a variable, and an un-elsed `if` may be
+     *      treated as skippable).
+     *
+     * =========================================================================
+     * 3. COMPARISON, FLAWS & HOW TO THINK OPTIMALLY
+     * =========================================================================
+     * - My Code Flaws:
+     *   1) Checks up to `max(n1, n2)` even though no common divisor can exceed
+     *      `min(n1, n2)`.
+     *   2) Scans every integer from `1` upward instead of shrinking the problem.
+     *   3) Relies on conditional assignment inside a loop/if without an initial
+     *      value, triggering compile-time definite-assignment errors.
+     * - Optimal Code Approach (Euclidean Algorithm):
+     *   Uses the mathematical identity `gcd(a, b) == gcd(b, a % b)`. Any
+     *   common divisor of `a` and `b` also divides `a % b`. Repeating until
+     *   the remainder becomes `0` leaves the GCD in `a`.
+     * - How to Think Like the Optimal Approach:
+     *   When brute-forcing candidates one by one, ask if the problem state can
+     *   be reduced directly (here via modulo `%`) instead of testing every step.
+     *
+     * =========================================================================
+     * 4. PATTERNS, COMPLEXITIES & KEY POINTS TO REMEMBER
+     * =========================================================================
+     * - My Code Pattern: Brute-Force Divisor Enumeration (1 to max(n1, n2))
+     *   -> Time Complexity:  O(max(n1, n2))
+     *   -> Space Complexity: O(1)
+     * - Optimal Code Pattern: Euclidean Algorithm (Modulo Reduction)
+     *   -> Time Complexity:  O(log(min(n1, n2)))
+     *   -> Space Complexity: O(1)
+     * - Points to Remember:
+     *   * Always initialize local variables before conditional/loop updates.
+     *   * Compile-time checks are structural, not runtime/math evaluations.
+     *   * `gcd(a, b) == gcd(b, a % b)` works even when `a < b` (it swaps them
+     *     on the first step). When `b == 0`, `a` is the GCD.
+     *
+     * =========================================================================
+     * 5. INTERVIEW EXPLANATION PASSAGE
+     * =========================================================================
+     * "To find the GCD of two numbers, I first thought of a brute-force check
+     * from 1 up to the larger number while tracking the largest common divisor,
+     * making sure to initialize the result variable first so Java's
+     * definite-assignment rules are satisfied. That takes O(max(n1, n2)) time
+     * and O(1) space. To optimize it, I use the Euclidean algorithm: since any
+     * common divisor of two numbers also divides their remainder,
+     * gcd(a, b) equals gcd(b, a % b). Repeatedly replacing (a, b) with
+     * (b, a % b) until the remainder reaches 0 gives the GCD in
+     * O(log(min(n1, n2))) time and O(1) space."
+     * =========================================================================
+     */
+
+    // --- MY CODE (FIXED) ---
     public int GCD(int n1, int n2) {
-        // Initialize GCD1 = 1 because Java local variables don't get default values.
-        // Without it, the compiler throws "variable GCD1 might not have been initialized"
-        // even though 1 divides every number at runtime.
-        int n, GCD1 = 1;
+        int n;
+        int GCD1 = 1; // Initialized to 1 to satisfy Java's compile-time check
 
-        if (n1 > n2)
+        if (n1 > n2) {
             n = n1;
-        else
+        } else {
             n = n2;
+        }
 
-        // At compile time, Java doesn't guarantee this loop runs at least once
-        // (since 'n' is a variable, not a constant) and doesn't evaluate the 'if' math.
         for (int i = 1; i <= n; i++) {
-            // Compiler treats any 'if' without an 'else' as possibly skipped,
-            // which is why GCD1 needed an initial value before the loop.
-            if (n1 % i == 0 && n2 % i == 0)
+            if (n1 % i == 0 && n2 % i == 0) {
                 GCD1 = i;
+            }
         }
 
         return GCD1;
+    }
+
+    // --- OPTIMAL CODE (EUCLIDEAN ALGORITHM) ---
+    public int gcdOptimal(int n1, int n2) {
+        while (n2 != 0) {
+            int rem = n1 % n2;
+            n1 = n2;
+            n2 = rem;
+        }
+        return n1;
     }
 }
