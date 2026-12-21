@@ -1,0 +1,59 @@
+class Solution {
+    public int addDigits(int num) {
+        // Your code goes here: extract digits, sum them, and repeat until single-digit
+        int n = num;
+        int s = 0;
+
+        // Peel off one digit at a time from right to left using % 10 and / 10
+        while (n > 0) {
+            int r = n % 10; // last digit
+            s = s + r;    // add last digit to current sum
+            n = n / 10;   // remove last digit
+        }
+
+        // Base case: if the sum is already one digit (0 to 9), we are done
+        if (s < 10) {
+            return s;
+        } else {
+            // Recursive step: sum still has 2+ digits, so repeat the process on s
+            return addDigits(s);
+        }
+    }
+
+    /*
+     * =========================================================================
+     * ALTERNATIVE APPROACH: Modulo 9 (Digital Root) Formula in O(1) Time
+     * =========================================================================
+     *
+     * public int addDigitsModulo9(int num) {
+     *     if (num == 0) {
+     *         return 0;
+     *     }
+     *     return 1 + (num - 1) % 9;
+     * }
+     *
+     * EASY EXPLANATION (In Plain Words):
+     * 1. In base-10 math, every power of 10 (10, 100, 1000...) leaves a remainder
+     *    of 1 when divided by 9. Because of that, a number and the sum of its
+     *    digits always behave the same way with respect to 9.
+     * 2. Normally, the repeated digit-sum of a positive number cycles from 1 to 9.
+     * 3. Plain (num % 9) gives 0 for multiples of 9 (like 9, 18, 90), and 1 + (num % 9)
+     *    would turn 9 into 1 instead of 9.
+     * 4. Subtracting 1 first shifts numbers into a clean range so multiples of 9
+     *    give remainder 8, and adding 1 at the end turns 8 back into 9 (while 10,
+     *    28, and 37 give remainder 0 + 1 = 1).
+     * 5. We handle num == 0 separately because 0 stays 0.
+     *
+     * HOW TO EXPLAIN THIS TO AN INTERVIEWER:
+     * - Start with your main solution: "First, I wrote a clear simulation that sums
+     *   the digits in a loop and recurses until the sum is less than 10. That takes
+     *   O(log n) time and O(log n) call-stack space."
+     * - Bring in the modulo-9 optimization: "If we want O(1) time and O(1) space,
+     *   we can use the digital root property of base-10 numbers modulo 9. Since
+     *   powers of 10 leave remainder 1 mod 9, the repeated digit sum repeats
+     *   every 9 numbers from 1 to 9."
+     * - Explain the shift clearly: "I handle 0 directly, and for positive numbers
+     *   I use 1 + (num - 1) % 9 so multiples of 9 return 9 instead of wrapping
+     *   around to 1."
+     */
+}
