@@ -1,0 +1,31 @@
+## Intuition
+Describe the key insight that unlocked this problem. What pattern, observation, or invariant made the solution click?
+
+## Approach
+Walk through your solution step by step. Cover how you handle edge cases and why this approach is correct.
+
+## Solution
+```java[]
+class Solution {
+    public boolean isDivisibleBy9(String s) {
+        // Your code goes here
+        int sum=0;
+        for(int i=0;i<s.length();i++)
+        {
+            int digit=s.charAt(i)-'0';
+            sum=sum+digit;
+        }
+        if(sum%9==0)
+        return true;
+        else
+        return false;
+    }
+}
+```
+
+## Complexity
+**Time Complexity:**
+O(?) — explain which loops, recursions, or data-structure operations dominate.
+
+**Space Complexity:**
+O(?) — explain extra memory (arrays, maps, recursion stack, etc.).
