@@ -1,0 +1,112 @@
+class Solution {
+    /*
+     * =========================================================================
+     * 1. ERROR CHECK & FIX SUMMARY
+     * =========================================================================
+     * - No compile-time or runtime error in the LCM logic itself, since we
+     *   started from scratch after getting stuck for ~20 minutes.
+     * - Key edge/overflow guard applied in the optimal approach:
+     *   Using `(a / gcd) * b` instead of `(a * b) / gcd` prevents integer
+     *   overflow when multiplying two large `int` values first.
+     * - In `lcmBruteForce`, `Math.max(a, b)` guarantees the search starts at
+     *   the smallest possible common multiple without assuming `a > b`.
+     *
+     * =========================================================================
+     * 2. SESSION QUERIES & HOW THEY WERE RESOLVED
+     * =========================================================================
+     * - Q1: Stuck for 20+ minutes on LCM even after solving HCF/GCD. How to
+     *   think through it?
+     *   -> Resolved: Start with one plain-English sentence ("the smallest
+     *      number divisible by both a and b") -> `lcm % a == 0 && lcm % b == 0`,
+     *      or link it directly to GCD via `LCM(a, b) = (a / GCD(a, b)) * b`.
+     * - Q2: Does the code assume `a` is max?
+     *   -> Resolved: No. Brute force explicitly uses `Math.max(a, b)`.
+     *      Euclidean GCD doesn't need `max(a, b)` because `x % y` handles both
+     *      orders (`x < y` and `x > y`) automatically.
+     * - Q3: Why don't we use `max(a, b)` or `if (a > b)` in Euclidean GCD, and
+     *   why is `while (y != 0)` the exact loop condition?
+     *   -> Resolved: When `x < y`, `x % y` equals `x`, so updating `x = y` and
+     *      `y = rem` automatically swaps `(x, y)` into `(larger, smaller)` on
+     *      the very first iteration. `y` always receives the remainder; once
+     *      `y == 0`, no further division is possible and `x` is the GCD.
+     *      It also avoids division/modulo by zero (`ArithmeticException`).
+     * - Q4: Dry run of Euclidean GCD with both orders:
+     *   -> (12, 18) -> rem=12 -> (18, 12) -> rem=6 -> (12, 6) -> rem=0 -> (6, 0)
+     *      -> GCD = 6, LCM = (12 / 6) * 18 = 36.
+     *   -> (48, 18) -> rem=12 -> (18, 12) -> rem=6 -> (12, 6) -> rem=0 -> (6, 0)
+     *      -> GCD = 6.
+     *
+     * =========================================================================
+     * 3. COMPARISON, FLAWS & HOW TO THINK OPTIMALLY
+     * =========================================================================
+     * - Brute-Force Flaws / Inefficiencies:
+     *   1) Checks integers one by one (`lcm++`) starting from `max(a, b)` up
+     *      to `a * b`, which gets very slow for large coprime numbers.
+     *   2) Does not reuse the GCD relationship to jump directly to the answer.
+     * - Optimal Approach (LCM via Euclidean GCD):
+     *   Computes GCD in logarithmic time using `gcd(x, y) = gcd(y, x % y)`
+     *   until `y == 0`, then derives LCM directly with `(a / gcd) * b`.
+     * - How to Think Toward the Optimal Pattern:
+     *   Whenever a problem asks for multiples/divisors of two numbers, check
+     *   if it connects to GCD/HCF via `a * b = GCD(a, b) * LCM(a, b)`—and
+     *   divide *before* multiplying to stay safe from integer overflow.
+     *
+     * =========================================================================
+     * 4. PATTERNS, COMPLEXITIES & KEY POINTS TO REMEMBER
+     * =========================================================================
+     * - Brute-Force Pattern: Linear Search from `max(a, b)`
+     *   -> Time Complexity:  O(a * b) in the worst case (when coprime)
+     *   -> Space Complexity: O(1)
+     * - Optimal Pattern: Euclidean Algorithm + Mathematical Identity
+     *   -> Time Complexity:  O(log(min(a, b)))
+     *   -> Space Complexity: O(1)
+     * - Points to Remember:
+     *   * No `if (a > b)` or `Math.max` is needed in Euclidean GCD; `x % y`
+     *     auto-swaps on iteration 1 when `x < y`.
+     *   * Always stop at `while (y != 0)` and return `x` (the last non-zero
+     *     divisor).
+     *   * Write `(a / gcd) * b` instead of `(a * b) / gcd` to avoid overflow.
+     *   * LCM is symmetric: LCM(a, b) == LCM(b, a).
+     *
+     * =========================================================================
+     * 5. INTERVIEW EXPLANATION PASSAGE
+     * =========================================================================
+     * "To find the LCM of two positive integers, the straightforward
+     * brute-force approach starts at max(a, b) and increments by 1 until it
+     * finds the first number divisible by both a and b. That uses O(1) space
+     * but can take O(a * b) time in the worst case when the numbers are
+     * coprime. To optimize it, I use the mathematical identity
+     * LCM(a, b) = (a * b) / GCD(a, b). I first compute the GCD using the
+     * iterative Euclidean algorithm: looping while y != 0 and updating
+     * (x, y) to (y, x % y). We don't need to check which input is larger
+     * because if x < y, x % y equals x and the first iteration swaps them
+     * automatically. Once y hits 0, x is the GCD. Finally, I compute
+     * (a / gcd) * b—dividing before multiplying to prevent integer overflow.
+     * This runs in O(log(min(a, b))) time and O(1) space."
+     * =========================================================================
+     */
+
+    // --- BRUTE-FORCE CODE ---
+    public int lcmBruteForce(int a, int b) {
+        int lcm = Math.max(a, b);
+        while (true) {
+            if (lcm % a == 0 && lcm % b == 0) {
+                return lcm;
+            }
+            lcm++;
+        }
+    }
+
+    // --- OPTIMAL CODE (LCM VIA EUCLIDEAN GCD) ---
+    public int lcmOptimal(int a, int b) {
+        int x = a;
+        int y = b;
+        while (y != 0) {
+            int rem = x % y; // Auto-swaps if x < y because x % y == x
+            x = y;
+            y = rem;
+        }
+        int gcd = x;
+        return (a / gcd) * b; // Divide first to avoid int overflow
+    }
+}
