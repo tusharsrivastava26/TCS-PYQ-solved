@@ -1,0 +1,24 @@
+class Solution {
+    public int GCD(int n1, int n2) {
+        // Initialize GCD1 = 1 because Java local variables don't get default values.
+        // Without it, the compiler throws "variable GCD1 might not have been initialized"
+        // even though 1 divides every number at runtime.
+        int n, GCD1 = 1;
+
+        if (n1 > n2)
+            n = n1;
+        else
+            n = n2;
+
+        // At compile time, Java doesn't guarantee this loop runs at least once
+        // (since 'n' is a variable, not a constant) and doesn't evaluate the 'if' math.
+        for (int i = 1; i <= n; i++) {
+            // Compiler treats any 'if' without an 'else' as possibly skipped,
+            // which is why GCD1 needed an initial value before the loop.
+            if (n1 % i == 0 && n2 % i == 0)
+                GCD1 = i;
+        }
+
+        return GCD1;
+    }
+}
